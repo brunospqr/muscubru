@@ -66,6 +66,7 @@ header button[aria-current=page]{background:var(--n);color:#fff}
 .erreur{font-weight:700;margin-top:14px}
 .mes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 44px;margin:24px 0 36px}
 .mes>div>div:first-child{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.mes b{font-size:19px;display:block}.mes strong{font-size:36px;line-height:1;font-weight:800;white-space:nowrap}
+.courbe{display:block;width:100%;height:auto;margin-top:10px}
 .piste{position:relative;height:30px;margin-top:12px;border-radius:5px;background:repeating-linear-gradient(90deg,#17181a 0 1px,#0000 1px 12px) 0 100%/100% 9px no-repeat,var(--j)}
 .piste span{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--n);border:3px solid var(--n)}.piste span:first-child{background:#fff}
 select{min-height:48px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);font-weight:600}
@@ -154,6 +155,52 @@ const faite=i=>tout()[cle(i)];
 const mesures=()=>Object.entries(tout()).filter(([k])=>k.startsWith('m-')).map(([id,v])=>({id,...v})).sort((a,b)=>a.le-b.le);
 const suivante=()=>{let i=0;while(i<24&&faite(i))i++;return i};
 
+// ---------- Bilan d'un cycle ----------
+const JOUR=864e5;
+function seancesDe(n){const t=tout();return [...Array(24).keys()].map(i=>t['c'+n+'-s'+pad(i+1)]).filter(Boolean).map(x=>+x.le||0)}
+function bilan(n){
+  const s=seancesDe(n);if(s.length<24)return null;
+  const deb=Math.min(...s),fin=Math.max(...s),suite=Math.min(...seancesDe(n+1),Infinity),m=mesures();
+  // départ : dernière mesure avant la 1re séance, sinon la première prise ensuite
+  const a=m.filter(x=>x.le<=deb).pop()||m.find(x=>x.le<fin);if(!a)return null;
+  // arrivée : première mesure après la 24e séance, ou prise juste avant (3 jours)
+  const c=m.filter(x=>x.le>a.le&&x.le>=fin-3*JOUR&&x.le<suite),z=c.find(x=>x.le>=fin)||c[c.length-1];if(!z)return null;
+  return {n,a,z,pts:m.filter(x=>x.le>=a.le&&x.le<=z.le),jours:Math.max(1,Math.round((new Date(fin).setHours(12)-new Date(deb).setHours(12))/JOUR)+1)};
+}
+const bilans=()=>{const o=[];for(let n=1;n<=reg().cycle;n++){const b=bilan(n);if(b)o.push(b)}return o};
+// En dessous de ces écarts, on parle de stabilité : c'est la marge d'erreur du ruban et de la balance.
+const SEUIL={poids:1,pecs:1,ventre:1,bras:.5};
+function lecture(b){
+  const e={};CH.forEach(c=>{const p=num(b.a[c.id]),q=num(b.z[c.id]);e[c.id]=p==null||q==null?null:Math.round((q-p)*10)/10});
+  const S=k=>e[k]==null?null:Math.abs(e[k])<SEUIL[k]?0:Math.sign(e[k]);
+  const v=S('ventre'),h=[S('pecs'),S('bras')].filter(x=>x!=null),p=S('poids');
+  const plus=h.includes(1),moins=h.includes(-1),H=plus&&!moins?1:moins&&!plus?-1:0,mix=plus&&moins;
+  let t,x;
+  if(v==null||!h.length){t='Bilan partiel';x='Il manque une mesure au départ ou à l’arrivée pour lire l’ensemble. Les écarts disponibles sont ci-dessous.'}
+  else if(mix){t='Un bilan contrasté';x='Pectoraux et bras n’évoluent pas dans le même sens. Vérifie d’abord que tu as mesuré aux mêmes endroits, puis fie-toi à la prochaine mesure.'}
+  else if(v<0&&H>0){t='Ventre plus fin, haut plus large';x='Le ventre baisse et le haut du corps progresse. C’est exactement le résultat visé.'}
+  else if(v<0&&H===0){t='Ton ventre s’est affiné';x='Le haut du corps garde son volume pendant que le ventre baisse : c’est ce qui aide les muscles à se dessiner.'}
+  else if(v<0){t='Tu as perdu du volume partout';x='Le ventre baisse, mais le haut du corps aussi. Une partie peut être du muscle : au prochain cycle, ralentis les descentes pour durcir les séries.'}
+  else if(v===0&&H>0){t='Le haut du corps s’est développé';x='Tu gagnes en haut sans prendre de ventre. C’est bon signe.'}
+  else if(v>0&&H>0){t='Tu as pris du volume partout';x='Le haut du corps progresse, le ventre aussi. Pour mieux dessiner, l’alimentation est le premier levier.'}
+  else if(v>0){t='Le ventre a pris un peu';x='Le renforcement est fait, mais il ne se voit pas encore au ruban. L’alimentation compte ici plus que les séances.'}
+  else if(H<0){t='Le haut a un peu diminué';x='Le ventre est stable. Vérifie que tu as mesuré dans les mêmes conditions avant d’en tirer une conclusion.'}
+  else{t='Peu de changement au ruban';x='Les écarts restent dans la marge d’erreur. La force et la technique progressent souvent avant les centimètres.'}
+  if(v!=null&&h.length&&!mix&&p!=null){
+    if(p===0&&(v<0||H>0))x+=' Ton poids est stable : la balance seule n’aurait rien montré.';
+    else if(p<0&&v<0)x+=' La baisse de poids va dans le même sens.';
+    else if(p>0&&H>0&&v<=0)x+=' La prise de poids va avec ce gain en haut du corps.';
+  }
+  return {e,S,t,x};
+}
+function courbe(c,pts){
+  const P=pts.map(m=>({t:m.le,v:num(m[c.id])})).filter(p=>p.v!=null);if(P.length<3)return '';
+  const t0=P[0].t,t1=P[P.length-1].t,lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v)),d=Math.max(hi-lo,1),mi=(lo+hi)/2;
+  const X=t=>26+(t-t0)/(t1-t0||1)*348,Y=v=>68-(v-mi)/d*50;let der=-99;
+  const L=P.map((p,i)=>{const x=X(p.t),bout=i===P.length-1,ok=bout||x-der>52&&374-x>52||i===0;if(ok)der=x;return ok?`<text x="${x}" y="${Y(p.v)-13}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${fr(p.v)}</text>`:''}).join('');
+  return `<svg class="courbe" viewBox="0 0 400 136" role="img" aria-label="${c.nom} : ${P.map(p=>jour(p.t)+', '+fr(p.v)+' '+c.u).join(' ; ')}"><path d="M10 112 H390" stroke="var(--line)" stroke-width="1.5"/><path d="M${P.map(p=>X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' L')}" fill="none" stroke="#e5a800" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${P.map((p,i)=>`<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="6" fill="${i?'var(--ink)':'var(--bg)'}" stroke="var(--ink)" stroke-width="3"/>`).join('')}${L}<text x="10" y="131" font-size="13" fill="var(--mut)">${jour(t0)}</text><text x="390" y="131" text-anchor="end" font-size="13" fill="var(--mut)">${jour(t1)}</text></svg>`;
+}
+
 // ---------- Dessins ----------
 const mix=(a,b,t)=>{const n=b.d.match(/[\d.]+/g);let i=0;return{d:a.d.replace(/[\d.]+/g,x=>(+x+(n[i++]-x)*t).toFixed(1)),v:a.v.map((x,j)=>x+(b.v[j]-x)*t)}};
 const anse=(x,y)=>`M${x-6} ${y-7} C${x-9} ${y-21} ${x+9} ${y-21} ${x+6} ${y-7}`;
@@ -170,13 +217,13 @@ const petit=(i,nx)=>{const f=faite(i),n=i===nx,t=f||n?'var(--ink)':'var(--off)';
   return `<button data-a="ouvrir" data-i="${i}" aria-label="Séance ${i+1}, ${SE[i%4].nom}${f?', faite':n?', la prochaine':''}"><svg aria-hidden="true" viewBox="0 0 42 56"><path d="M12 26 C9 10 12 5 21 5 C30 5 33 10 30 26" fill="none" stroke="${t}" stroke-width="5"/><circle cx="21" cy="36" r="16.5" fill="${f?'var(--ink)':n?'#ffc61a':'var(--bg)'}" stroke="${t}" stroke-width="2.5"/>${f?'<path d="M13 36 L19 42 L30 30" fill="none" stroke="#e5a800" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':`<text x="21" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="${n?'#17181a':'var(--ink)'}">${i+1}</text>`}</svg></button>`};
 
 // ---------- Écrans ----------
-let vue='attente',cur=0,form=null,ref=null,erreur='';
+let vue='attente',cyc=1,cur=0,form=null,ref=null,erreur='';
 const V={
 attente:()=>`<div class="coche j">${GROS('')}<p>Je récupère tes séances…</p></div>`,
 accueil(){
   const nx=suivante(),nb=[...Array(24).keys()].filter(faite).length,kb=num(reg().kb)||18,fini=nx>23,m=mesures();
   return `<div class="duo"><section class="pan next j">${GROS(`<circle cx="100" cy="160" r="42" fill="#ffc61a"/><text x="100" y="173" text-anchor="middle" font-size="36" font-weight="800" fill="#17181a">${fr(kb)}</text>`)}
-  ${fini?`<p><b>Programme terminé</b></p><h1>Bravo, 24 sur 24</h1><p>Place au mètre ruban.</p><button class="btn" data-a="mesurer">Reprendre mes mesures</button><button class="lien" data-a="cycle">Recommencer un cycle</button>`
+  ${fini?`<p><b>Programme terminé</b></p><h1>Bravo, 24 sur 24</h1><p>${bilan(reg().cycle)?'Ton bilan est prêt.':'Reprends tes mesures pour obtenir ton bilan.'}</p>${bilan(reg().cycle)?`<button class="btn" data-a="bilan" data-n="${reg().cycle}">Voir mon bilan</button>`:'<button class="btn" data-a="mesurer">Reprendre mes mesures</button>'}<button class="lien" data-a="cycle">Recommencer un cycle</button>`
   :`<p><b>Séance ${nx+1}</b></p><h1>${SE[nx%4].nom}</h1><p>24 min, 4 exercices</p><button class="btn" data-a="ouvrir" data-i="${nx}">Voir la séance</button>${m.length?'':'<button class="lien" data-a="mesurer">Prendre mes mesures de départ</button>'}`}</section>
   <section class="pan"><h2>${nb} séance${nb>1?'s':''} sur 24</h2><p class="mut">À ton rythme. Un jour manqué ne change rien.</p>
   ${BL.map((b,n)=>`<div class="bloc"><div><b>${b.nom}</b><span class="mut">${b.w} s effort, ${b.r} s repos</span></div><div class="kbs">${[0,1,2,3,4,5,6,7].map(j=>petit(n*8+j,nx)).join('')}</div></div>`).join('')}</section></div>
@@ -189,17 +236,28 @@ seance(){
   <div class="act" style="margin-top:24px"><button class="btn" data-a="lancer" data-i="${rep?+c.i:0}">${rep?'Reprendre où j’en étais':f?'Refaire la séance':'Commencer la séance'}</button>${rep?'<button class="lien" data-a="lancer" data-i="0">Repartir du début</button>':''}<button class="lien" data-a="basculer">${f?'Décocher':'Cocher comme faite'}</button></div></section>
   <section class="pan exos"><div class="etape"><h2>D’abord, 3 min d’échauffement</h2><ol>${ECH.map(x=>`<li>${x[1]}<span class="mut"> 1 min</span></li>`).join('')}</ol></div><div class="etape"><h2>Puis, 4 tours de ces exercices</h2></div>${s.ex.map((k,n)=>`<div>${fig(k)}<h3>${n+1}. ${EX[k].nom}</h3><span class="mut">${EX[k].zone}</span><p>${EX[k].dit}</p><p><b>Trop lourd ?</b> ${EX[k].alt}</p></div>`).join('')}</section></div>`},
 fin(){const r=24-[...Array(24).keys()].filter(faite).length;
-  return `<div class="coche j">${GROS('<path d="M66 160 L91 185 L136 134" fill="none" stroke="#ffc61a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>')}<h1>${r?`Séance ${cur+1} cochée`:'Programme terminé'}</h1><p>${r?`Il en reste ${r}. La suivante t’attend, demain ou plus tard.`:'Tes 24 séances sont faites. Reprends tes mesures pour voir le résultat.'}</p><button class="btn" data-a="${r?'nav':'mesurer'}" data-v="accueil">${r?'Retour au programme':'Reprendre mes mesures'}</button></div>`},
+  return `<div class="coche j">${GROS('<path d="M66 160 L91 185 L136 134" fill="none" stroke="#ffc61a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>')}<h1>${r?`Séance ${cur+1} cochée`:'Programme terminé'}</h1><p>${r?`Il en reste ${r}. La suivante t’attend, demain ou plus tard.`:'Tes 24 séances sont faites. Reprends tes mesures pour obtenir ton bilan.'}</p><button class="btn" data-a="${r?'nav':'mesurer'}" data-v="accueil">${r?'Retour au programme':'Reprendre mes mesures'}</button>${r&&cur%8===7?`<button class="lien" data-a="mesurer">Fin du bloc ${(cur+1)/8} : prendre mes mesures (facultatif)</button>`:''}</div>`},
 form(){const m=mesures(),d=m[m.length-1],p=!m.length;
   return `<section class="pan j" style="padding-bottom:20px"><h1>${form.id?'Corriger la mesure':p?'Ton point de départ':'Tes nouvelles mesures'}</h1><p style="margin-top:10px">${p?'Deux minutes avec un mètre ruban. Tu compareras à la fin.':'Mêmes endroits, même moment de la journée.'}</p></section><div class="ruban" aria-hidden="true"></div>
   <form class="corps" id="fm" style="max-width:680px" novalidate>${CH.map(c=>`<div class="champ"><label for="f-${c.id}"><b>${c.nom}</b><span>${c.aide}</span></label><input id="f-${c.id}" data-c="${c.id}" inputmode="decimal" autocomplete="off" placeholder="${!form.id&&d&&num(d[c.id])!=null?fr(num(d[c.id])):''}"><i>${c.u}</i></div>`).join('')}
   <p class="erreur" id="err" role="alert"></p><div class="act" style="margin-top:12px"><button class="btn">Enregistrer</button><button type="button" class="lien" data-a="nav" data-v="${p?'accueil':'mesures'}">${p?'Plus tard':'Annuler'}</button></div></form>`},
+bilan(){
+  const b=bilan(cyc);if(!b){vue='mesures';return V.mesures()}
+  const l=lecture(b),sem=b.jours/7;
+  return `<section class="pan j" style="padding-bottom:24px"><button class="lien" data-a="nav" data-v="mesures">Retour aux mesures</button><p style="margin-top:16px"><b>Bilan${reg().cycle>1?' du cycle '+b.n:' de ton programme'}</b></p><h1 id="bt">${l.t}</h1><p style="margin-top:12px;font-size:19px;max-width:44em">${l.x}</p>
+  <div class="faits" style="margin-bottom:0"><div><b>24 séances</b><span>sur 24</span></div><div><b>${b.jours} jour${b.jours>1?'s':''}</b><span>de la 1re à la 24e</span></div>${sem>=1?`<div><b>${fr(24/sem)}</b><span>séances par semaine</span></div>`:''}</div></section><div class="ruban" aria-hidden="true"></div>
+  <div class="corps"><p class="mut">Mesures du ${jour(b.a.le)} et du ${jour(b.z.le)}.</p><div class="mes">${CH.map(c=>{
+    const d=l.e[c.id],s=l.S(c.id),p=num(b.a[c.id]),q=num(b.z[c.id]);
+    return `<div><div><div><b>${c.nom}</b><span class="mut">${d==null?'Mesure manquante':fr(p)+' → '+fr(q)+' '+c.u}</span></div><strong>${d==null?'':(d>0?'+':d<0?'−':'')+fr(Math.abs(d))+' '+c.u}</strong></div>${d==null?'':`<p style="margin-top:6px">${s===0?'Stable, dans la marge d’erreur':s>0?'En hausse':'En baisse'}</p>${courbe(c,b.pts)}`}</div>`}).join('')}</div>
+  ${b.pts.length<3?'<p class="mut">Avec une mesure à la fin de chaque bloc, tu verras aussi une courbe par zone.</p>':''}
+  <p class="mut" style="margin-top:12px;max-width:44em">Ce bilan lit des tours et un poids, il ne mesure pas la part de muscle et de graisse. L’heure, un repas ou l’hydratation suffisent à faire varier les chiffres.</p>
+  ${b.n===reg().cycle?'<button class="btn" data-a="cycle" style="margin-top:24px">Recommencer un cycle</button>':''}</div>`},
 mesures(){
   const m=mesures(),z=m[m.length-1],a=m.find(x=>x.id===ref)||m[0],cmp=m.length>1&&a!==z,kb=fr(num(reg().kb)||18);
   const kbf=`<div class="champ" style="max-width:520px;border:0"><label for="kb"><b>Ma kettlebell</b><span>Affichée dans tes séances</span></label><input id="kb" inputmode="decimal" autocomplete="off" value="${kb}"><i>kg</i></div><div style="margin-top:20px;max-width:640px"><h2>Sauvegarde</h2><p class="mut" style="margin:8px 0">Tes données sont sur cet iPad uniquement. Garde une copie de temps en temps dans Fichiers.</p><div class="act"><button class="lien" data-a="exporter">Enregistrer une copie</button><button class="lien" data-a="importer">Restaurer une copie</button></div></div>`;
   if(!m.length)return `<section class="pan j" style="padding-bottom:20px"><h1>Pas encore de mesures</h1><p style="margin:10px 0 20px">Poids, pectoraux, ventre et bras : note ton point de départ avant la première séance.</p><button class="btn" data-a="mesurer">Prendre mes mesures</button></section><div class="ruban" aria-hidden="true"></div><div class="corps">${kbf}</div>`;
   return `<section class="pan j" style="padding-bottom:20px"><h1>${cmp?'Ce qui a changé':'Ton point de départ'}</h1><p style="margin:10px 0 20px">${cmp?`Du ${jour(a.le)} au ${jour(z.le)}.`:'Tu verras les écarts dès ta prochaine mesure, à la fin du programme ou avant.'}</p><button class="btn" data-a="mesurer">Reprendre mes mesures</button></section><div class="ruban" aria-hidden="true"></div>
-  <div class="corps">${m.length>1?`<label for="ref"><b>Comparer depuis</b></label> <select id="ref">${m.slice(0,-1).map(x=>`<option value="${x.id}"${x===a?' selected':''}>${jour(x.le)}</option>`).join('')}</select>`:''}
+  <div class="corps">${bilans().map(b=>`<button class="btn" data-a="bilan" data-n="${b.n}" style="margin:0 12px 20px 0">Voir mon bilan${reg().cycle>1?' du cycle '+b.n:''}</button>`).join('')}${m.length>1?`<label for="ref"><b>Comparer depuis</b></label> <select id="ref">${m.slice(0,-1).map(x=>`<option value="${x.id}"${x===a?' selected':''}>${jour(x.le)}</option>`).join('')}</select>`:''}
   <div class="mes">${CH.map(c=>{const p=num(a[c.id]),q=num(z[c.id]),ok=cmp&&p!=null&&q!=null,d=ok?Math.round((q-p)*10)/10:0,r=ok?p:q??p,mid=ok?(p+q)/2:r,w=Math.max(8,Math.abs(d)*1.2),x=v=>50+(v-mid)/w*50;
     return `<div><div><div><b>${c.nom}</b><span class="mut">${ok?fr(p)+' → '+fr(q)+' '+c.u:r==null?'Non mesuré':'Une seule valeur'}</span></div><strong>${ok?(d>0?'+':d<0?'−':'')+fr(Math.abs(d))+' '+c.u:r==null?'':fr(r)+' '+c.u}</strong></div><div class="piste" aria-hidden="true">${r==null?'':`<span style="left:${x(r)}%"></span>`}${ok?`<span style="left:${x(q)}%"></span>`:''}</div></div>`}).join('')}</div>
   <h2>Historique</h2><table class="stack"><thead><tr><th>Date</th>${CH.map(c=>`<th>${c.nom}</th>`).join('')}<th></th></tr></thead><tbody>${[...m].reverse().map(x=>`<tr><td data-l="Date">${jour(x.le)}</td>${CH.map(c=>`<td data-l="${c.nom}">${num(x[c.id])==null?'–':fr(num(x[c.id]))+' '+c.u}</td>`).join('')}<td><button class="lien" data-a="corriger" data-id="${x.id}">Corriger</button> <button class="lien" data-a="oter" data-id="${x.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>
@@ -210,7 +268,7 @@ function dessiner(premier){
   if(vue==='form'&&!form)form={};
   if(!premier&&(vue==='form'||(document.activeElement||{}).id==='kb'))return;
   $('app').innerHTML=V[vue]();
-  document.querySelectorAll('header button').forEach(b=>{const on=b.dataset.v===(vue==='mesures'||vue==='form'?'mesures':'accueil');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('header button').forEach(b=>{const on=b.dataset.v===(vue==='mesures'||vue==='form'||vue==='bilan'?'mesures':'accueil');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   if(vue==='form')CH.forEach(c=>$('f-'+c.id).value=form[c.id]??'');
 }
 function aller(v){vue=v;if(v!=='form')form=null;dessiner(true);scrollTo(0,0)}
@@ -276,6 +334,7 @@ importer(){
 },
 nav:d=>aller(d.v),ouvrir:d=>{cur=+d.i;aller('seance')},lancer:d=>lancer(+d.i),
 mesurer(){form={};aller('form')},
+bilan(d){cyc=+d.n;aller('bilan')},
 basculer(){const f=faite(cur);garder(cle(cur),f?null:{faite:true,le:Date.now()});if(!f)ecrire('cours',null);aller(f?'seance':'fin')},
 corriger(d){const m=mesures().find(x=>x.id===d.id);if(!m)return;form={id:m.id,le:m.le};CH.forEach(c=>{const n=num(m[c.id]);form[c.id]=n==null?'':fr(n)});aller('form')},
 oter(d){const {id,...v}=mesures().find(x=>x.id===d.id)||{};if(!id)return;garder(id,null);dessiner(true);toast('Mesure supprimée',()=>garder(id,v))},
@@ -294,7 +353,7 @@ document.addEventListener('submit',e=>{
   CH.forEach(c=>{const t=String(form[c.id]??'').trim();if(!t)return;const n=num(t);if(n==null||n<c.min||n>c.max)faux=faux||`${c.nom} : entre une valeur entre ${c.min} et ${c.max} ${c.u}.`;else v[c.id]=n});
   if(!faux&&!Object.keys(v).length)faux='Entre au moins une mesure.';
   if(faux){$('err').textContent=faux;return}
-  const le=form.le||Date.now(),prem=!mesures().length;garder(form.id||'m-'+le,{...v,le});aller(prem?'accueil':'mesures');toast('Mesures enregistrées');
+  const le=form.le||Date.now(),prem=!mesures().length;garder(form.id||'m-'+le,{...v,le});const nb=!form.id&&bilan(reg().cycle);if(nb&&nb.z.le===le){cyc=nb.n;aller('bilan')}else aller(prem?'accueil':'mesures');toast('Mesures enregistrées');
 });
 
 // ---------- Démarrage ----------
