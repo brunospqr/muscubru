@@ -83,7 +83,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:t
 #lect h1{font-size:clamp(30px,4.6vw,48px)}#lect .ph{font-size:20px;font-weight:600}
 #lect .fig{background:none;width:100%;height:100%;min-height:0;max-height:52vh;align-self:center}
 .temps{font-size:clamp(130px,25vmin,230px);line-height:.95;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
-.dire{text-align:center;font-size:19px;min-height:4.4em;padding:8px 0}
+.dire{text-align:center;font-size:19px;min-height:5.8em;padding:8px 0}
 .cmd{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;gap:14px;width:100%;max-width:560px;margin:0 auto}
 .cmd button{height:72px;border:2px solid var(--av);border-radius:18px;background:none;font-weight:700;font-size:20px;display:grid;place-items:center}.cmd .go{background:var(--av);color:var(--fond)}
 @media(orientation:landscape) and (min-width:820px){#lect{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:44px;grid-template-rows:auto auto auto 1fr auto auto}
@@ -98,20 +98,20 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:t
 const LEGS='M110 106 L138 78 L152 116 ',LIE='M54 106 L110 106 '+LEGS,UP='M100 38 L100 74 L101 96 L100 116 ',HI='M122 52 L80 66 L93 90 L84 116 ',HAUT='M62 104 L64 76 L65 52';
 const P=(d,hx,hy,kx,ky)=>({d,v:[hx,hy,kx,ky]});
 const EX={
-sol:{nom:'Développé au sol, un bras',zone:'Pectoraux, triceps',cote:1,dit:'Coude à 45° du buste. Descends en 3 secondes.',alt:'Tiens la kettlebell à deux mains.',a:P(LIE+'M62 104 L82 112 L80 86',38,104,80,80),b:P(LIE+'M62 104 L64 76 L65 52',38,104,65,44)},
-serre:{nom:'Développé serré, deux mains',zone:'Centre des pectoraux',dit:'Écrase la kettlebell entre tes paumes tout du long.',alt:'Descends seulement à mi-hauteur.',a:P(LIE+'M62 104 L86 98 L70 82',38,104,70,78),b:P(LIE+'M62 104 L68 78 L68 54',38,104,68,46)},
-pull:{nom:'Pull-over au sol',zone:'Pectoraux, grands dorsaux',dit:'Bras presque tendus, bas du dos collé au sol.',alt:'Plie plus les coudes et descends moins loin.',a:P(LIE+HAUT,38,104,65,44),b:P(LIE+'M62 104 L42 82 L22 76',38,104,15,76)},
-tri:{nom:'Extension triceps au sol',zone:'Arrière des bras',dit:'Coudes fixes, prise ferme, descends derrière la tête.',alt:'Fais un développé serré, coudes près du corps.',a:P(LIE+'M62 104 L62 74 L38 76',38,104,30,78),b:P(LIE+'M62 104 L62 74 L64 48',38,104,64,40)},
-row1:{nom:'Rowing un bras',zone:'Grands dorsaux',cote:1,dit:'Tire le coude vers la hanche, dos plat.',alt:'Appuie ta main libre sur une chaise.',a:P(HI+'M120 54 L122 74 L122 92',138,46,122,105),b:P(HI+'M120 54 L98 42 L104 64',138,46,104,77)},
-row2:{nom:'Rowing deux mains',zone:'Milieu du dos',dit:'Serre les omoplates une seconde en haut.',alt:'Redresse un peu le buste.',a:P('M114 38 L80 66 L93 90 L84 116 M112 42 L117 60 L119 78',127,25,119,91),b:P('M114 38 L80 66 L93 90 L84 116 M112 42 L88 48 L104 60',127,25,106,72)},
-sdt:{nom:'Soulevé de terre',zone:'Bas du dos, chaîne arrière',dit:'Pousse les hanches en arrière, dos long.',alt:'Pose la kettlebell au sol entre deux répétitions.',a:P('M112 50 L74 72 L98 92 L90 116 M110 54 L111 73 L111 92',126,40,111,107),b:P(UP+'M100 44 L103 62 L105 78',101,22,106,92)},
-curl:{nom:'Curl deux mains',zone:'Biceps',dit:'Coudes collés au corps, descente lente.',alt:'Aide-toi des jambes à la montée, freine la descente.',a:P(UP+'M100 44 L102 62 L107 78',101,22,109,91),b:P(UP+'M100 44 L102 63 L120 52',101,22,127,50)},
-bug:{nom:'Dead bug, bras tendus',zone:'Abdos profonds',dit:'Bas du dos plaqué au sol, souffle en tendant la jambe.',alt:'Garde un pied posé au sol.',a:P('M54 106 L110 106 L114 76 L140 76 M110 106 L114 77 L140 76 '+HAUT,38,104,65,44),b:P('M54 106 L110 106 L114 76 L140 76 M110 106 L142 102 L172 99 '+HAUT,38,104,65,44)},
-twist:{nom:'Rotation russe',zone:'Obliques',dit:'Tourne les épaules, pas seulement les bras.',alt:'Fais-le sans kettlebell, talons au sol.',a:P('M74 72 L92 110 L120 84 L140 114 M76 76 L90 90 L104 82',69,55,112,83),b:P('M74 72 L92 110 L120 84 L140 114 M76 76 L72 94 L58 98',69,55,49,105)},
-crunch:{nom:'Crunch bras tendus',zone:'Grand droit',dit:'Pousse la kettlebell vers le plafond, regard en haut.',alt:'Garde la kettlebell contre la poitrine.',a:P(LIE+HAUT,38,104,65,44),b:P('M70 86 L110 106 '+LEGS+'M72 86 L72 62 L72 38',57,75,72,30)},
-valise:{nom:'Marche valise',zone:'Obliques, gainage',cote:1,dit:'Buste droit, ne penche pas du côté de la charge.',alt:'Reste sur place et tiens la position.',a:P('M100 38 L100 74 L90 94 L80 116 M100 74 L112 94 L112 116 M100 44 L103 62 L104 78',101,22,105,92),b:P('M100 38 L100 74 L108 94 L120 116 M100 74 L94 95 L84 114 M100 44 L103 62 L104 78',101,22,105,92)},
-swing:{nom:'Swing deux mains',zone:'Chaîne arrière, cardio',dit:'La force vient des hanches, les bras guident.',alt:'Remplace-le par le soulevé de terre.',a:P('M116 54 L78 68 L96 92 L88 116 M114 58 L96 72 L82 84',131,46,72,92),b:P(UP+'M100 44 L120 45 L138 46',101,22,149,47)},
-planche:{nom:'Planche, kettlebell tirée',zone:'Abdos, épaules',dit:'Bassin immobile, fais glisser la kettlebell sous toi.',alt:'Pose les genoux au sol.',a:P('M50 76 L104 92 L164 116 M50 76 L50 116 M52 78 L70 92 L84 98',35,69,90,110),b:P('M50 76 L104 92 L164 116 M50 76 L50 116 M52 78 L62 92 L68 98',35,69,72,110)}};
+sol:{nom:'Développé au sol, un bras',zone:'Pectoraux, triceps',cote:1,dit:'Coude à 45° du buste. Descends en 3 secondes.',alt:'Tiens la kettlebell à deux mains.',plus:'Descends en 5 secondes, pause d’une seconde en bas.',a:P(LIE+'M62 104 L82 112 L80 86',38,104,80,80),b:P(LIE+'M62 104 L64 76 L65 52',38,104,65,44)},
+serre:{nom:'Développé serré, deux mains',zone:'Centre des pectoraux',dit:'Écrase la kettlebell entre tes paumes tout du long.',alt:'Descends seulement à mi-hauteur.',plus:'Arrête-toi 2 secondes à mi-montée.',a:P(LIE+'M62 104 L86 98 L70 82',38,104,70,78),b:P(LIE+'M62 104 L68 78 L68 54',38,104,68,46)},
+pull:{nom:'Pull-over au sol',zone:'Pectoraux, grands dorsaux',dit:'Bras presque tendus, bas du dos collé au sol.',alt:'Plie plus les coudes et descends moins loin.',plus:'Descends en 5 secondes, bras plus tendus.',a:P(LIE+HAUT,38,104,65,44),b:P(LIE+'M62 104 L42 82 L22 76',38,104,15,76)},
+tri:{nom:'Extension triceps au sol',zone:'Arrière des bras',dit:'Coudes fixes, prise ferme, descends derrière la tête.',alt:'Fais un développé serré, coudes près du corps.',plus:'Descends en 5 secondes, sans verrouiller les coudes en haut.',a:P(LIE+'M62 104 L62 74 L38 76',38,104,30,78),b:P(LIE+'M62 104 L62 74 L64 48',38,104,64,40)},
+row1:{nom:'Rowing un bras',zone:'Grands dorsaux',cote:1,dit:'Tire le coude vers la hanche, dos plat.',alt:'Appuie ta main libre sur une chaise.',plus:'Tiens 2 secondes en haut, descends en 3.',a:P(HI+'M120 54 L122 74 L122 92',138,46,122,105),b:P(HI+'M120 54 L98 42 L104 64',138,46,104,77)},
+row2:{nom:'Rowing deux mains',zone:'Milieu du dos',dit:'Serre les omoplates une seconde en haut.',alt:'Redresse un peu le buste.',plus:'Passe à un bras, change de côté à mi-temps.',a:P('M114 38 L80 66 L93 90 L84 116 M112 42 L117 60 L119 78',127,25,119,91),b:P('M114 38 L80 66 L93 90 L84 116 M112 42 L88 48 L104 60',127,25,106,72)},
+sdt:{nom:'Soulevé de terre',zone:'Bas du dos, chaîne arrière',dit:'Pousse les hanches en arrière, dos long.',alt:'Pose la kettlebell au sol entre deux répétitions.',plus:'Recule un pied, en appui léger sur la pointe.',a:P('M112 50 L74 72 L98 92 L90 116 M110 54 L111 73 L111 92',126,40,111,107),b:P(UP+'M100 44 L103 62 L105 78',101,22,106,92)},
+curl:{nom:'Curl deux mains',zone:'Biceps',dit:'Coudes collés au corps, descente lente.',alt:'Aide-toi des jambes à la montée, freine la descente.',plus:'Passe à un bras, change de côté à mi-temps.',a:P(UP+'M100 44 L102 62 L107 78',101,22,109,91),b:P(UP+'M100 44 L102 63 L120 52',101,22,127,50)},
+bug:{nom:'Dead bug, bras tendus',zone:'Abdos profonds',dit:'Bas du dos plaqué au sol, souffle en tendant la jambe.',alt:'Garde un pied posé au sol.',plus:'Tends la jambe plus près du sol, dos toujours plaqué.',a:P('M54 106 L110 106 L114 76 L140 76 M110 106 L114 77 L140 76 '+HAUT,38,104,65,44),b:P('M54 106 L110 106 L114 76 L140 76 M110 106 L142 102 L172 99 '+HAUT,38,104,65,44)},
+twist:{nom:'Rotation russe',zone:'Obliques',dit:'Tourne les épaules, pas seulement les bras.',alt:'Fais-le sans kettlebell, talons au sol.',plus:'Ralentis et marque une pause de chaque côté.',a:P('M74 72 L92 110 L120 84 L140 114 M76 76 L90 90 L104 82',69,55,112,83),b:P('M74 72 L92 110 L120 84 L140 114 M76 76 L72 94 L58 98',69,55,49,105)},
+crunch:{nom:'Crunch bras tendus',zone:'Grand droit',dit:'Pousse la kettlebell vers le plafond, regard en haut.',alt:'Garde la kettlebell contre la poitrine.',plus:'Reste 2 secondes en haut.',a:P(LIE+HAUT,38,104,65,44),b:P('M70 86 L110 106 '+LEGS+'M72 86 L72 62 L72 38',57,75,72,30)},
+valise:{nom:'Marche valise',zone:'Obliques, gainage',cote:1,dit:'Buste droit, ne penche pas du côté de la charge.',alt:'Reste sur place et tiens la position.',plus:'Marche plus lentement, à petits pas.',a:P('M100 38 L100 74 L90 94 L80 116 M100 74 L112 94 L112 116 M100 44 L103 62 L104 78',101,22,105,92),b:P('M100 38 L100 74 L108 94 L120 116 M100 74 L94 95 L84 114 M100 44 L103 62 L104 78',101,22,105,92)},
+swing:{nom:'Swing deux mains',zone:'Chaîne arrière, cardio',dit:'La force vient des hanches, les bras guident.',alt:'Remplace-le par le soulevé de terre.',plus:'Pousse les hanches plus vite, sans dépasser les épaules.',a:P('M116 54 L78 68 L96 92 L88 116 M114 58 L96 72 L82 84',131,46,72,92),b:P(UP+'M100 44 L120 45 L138 46',101,22,149,47)},
+planche:{nom:'Planche, kettlebell tirée',zone:'Abdos, épaules',dit:'Bassin immobile, fais glisser la kettlebell sous toi.',alt:'Pose les genoux au sol.',plus:'Rapproche les pieds.',a:P('M50 76 L104 92 L164 116 M50 76 L50 116 M52 78 L70 92 L84 98',35,69,90,110),b:P('M50 76 L104 92 L164 116 M50 76 L50 116 M52 78 L62 92 L68 98',35,69,72,110)}};
 const SE=[{nom:'Pecs et triceps',ex:['sol','serre','pull','tri']},{nom:'Dos et biceps',ex:['row1','row2','sdt','curl']},{nom:'Abdos',ex:['bug','twist','crunch','valise']},{nom:'Haut du corps',ex:['swing','sol','row1','planche']}];
 const BL=[{nom:'Bloc 1, apprendre',w:30,r:30},{nom:'Bloc 2, renforcer',w:40,r:20},{nom:'Bloc 3, dessiner',w:45,r:15}];
 const CH=[{id:'poids',nom:'Poids',aide:'Le matin, à jeun',u:'kg',min:30,max:250},{id:'pecs',nom:'Pectoraux',aide:'Au niveau des tétons, bras relâchés',u:'cm',min:50,max:180},{id:'ventre',nom:'Ventre',aide:'Au nombril, relâché',u:'cm',min:40,max:200},{id:'bras',nom:'Bras',aide:'Au plus large, contracté, toujours le même',u:'cm',min:15,max:70}];
@@ -121,7 +121,7 @@ function deroule(i){
   ECH.forEach((x,n)=>q.push({ph:'Échauffement '+(n+1)+' sur 3',nom:x[1],ex:x[0],d:60,dit:'Petite amplitude, sans forcer.',puis:n<2?ECH[n+1][1]:EX[s.ex[0]].nom+', début du tour 1',tour:'Avant la séance'}));
   for(let t=1;t<=4;t++)s.ex.forEach((k,j)=>{
     const e=EX[k],tour='Tour '+t+' sur 4',der=j===3,n=der?(t<4?s.ex[0]:null):s.ex[j+1];
-    q.push({ph:e.cote?(t%2?'Bras droit':'Bras gauche'):'Deux mains',nom:e.nom,ex:k,d:b.w,dit:e.dit,alt:e.alt,tour});
+    q.push({ph:e.cote?(t%2?'Bras droit':'Bras gauche'):'Deux mains',nom:e.nom,ex:k,d:b.w,dit:e.dit,alt:e.alt,plus:e.plus,tour});
     q.push({ph:'Repos',repos:1,nom:n?'Ensuite : '+EX[n].nom:'Ensuite : étirements',ex:n,d:b.r+(der&&t<4?60:0),dit:n&&EX[n].cote?'Prochain côté : bras '+((der?t+1:t)%2?'droit':'gauche')+'.':'Souffle, relâche les épaules.',tour});
   });
   q.push({ph:'Retour au calme',nom:'Étirement des pectoraux',d:60,dit:'Mains jointes dans le dos, ouvre la poitrine.',tour:'Étirements'});
@@ -149,7 +149,7 @@ function brancher(){
   if(!ok)etat('Stockage bloqué par le navigateur : tes données ne seront pas gardées. Quitte la navigation privée.');
   navigator.storage?.persist?.().catch(()=>{});dessiner(true);
 }
-const reg=()=>({cycle:1,kb:18,...tout().reglages});
+const reg=()=>({cycle:1,kb:12,...tout().reglages});
 const cle=i=>'c'+reg().cycle+'-s'+pad(i+1);
 const faite=i=>tout()[cle(i)];
 const mesures=()=>Object.entries(tout()).filter(([k])=>k.startsWith('m-')).map(([id,v])=>({id,...v})).sort((a,b)=>a.le-b.le);
@@ -221,20 +221,20 @@ let vue='attente',cyc=1,cur=0,form=null,ref=null,erreur='';
 const V={
 attente:()=>`<div class="coche j">${GROS('')}<p>Je récupère tes séances…</p></div>`,
 accueil(){
-  const nx=suivante(),nb=[...Array(24).keys()].filter(faite).length,kb=num(reg().kb)||18,fini=nx>23,m=mesures();
+  const nx=suivante(),nb=[...Array(24).keys()].filter(faite).length,kb=num(reg().kb)||12,fini=nx>23,m=mesures();
   return `<div class="duo"><section class="pan next j">${GROS(`<circle cx="100" cy="160" r="42" fill="#ffc61a"/><text x="100" y="173" text-anchor="middle" font-size="36" font-weight="800" fill="#17181a">${fr(kb)}</text>`)}
   ${fini?`<p><b>Programme terminé</b></p><h1>Bravo, 24 sur 24</h1><p>${bilan(reg().cycle)?'Ton bilan est prêt.':'Reprends tes mesures pour obtenir ton bilan.'}</p>${bilan(reg().cycle)?`<button class="btn" data-a="bilan" data-n="${reg().cycle}">Voir mon bilan</button>`:'<button class="btn" data-a="mesurer">Reprendre mes mesures</button>'}<button class="lien" data-a="cycle">Recommencer un cycle</button>`
   :`<p><b>Séance ${nx+1}</b></p><h1>${SE[nx%4].nom}</h1><p>24 min, 4 exercices</p><button class="btn" data-a="ouvrir" data-i="${nx}">Voir la séance</button>${m.length?'':'<button class="lien" data-a="mesurer">Prendre mes mesures de départ</button>'}`}</section>
   <section class="pan"><h2>${nb} séance${nb>1?'s':''} sur 24</h2><p class="mut">À ton rythme. Un jour manqué ne change rien.</p>
   ${BL.map((b,n)=>`<div class="bloc"><div><b>${b.nom}</b><span class="mut">${b.w} s effort, ${b.r} s repos</span></div><div class="kbs">${[0,1,2,3,4,5,6,7].map(j=>petit(n*8+j,nx)).join('')}</div></div>`).join('')}</section></div>
-  <section class="rep"><div><h3>Trop facile ?</h3><p>Ralentis la descente à 3 ou 4 secondes.</p></div><div><h3>Trop lourd ?</h3><p>Chaque exercice a sa version allégée. Tu peux aussi poser, souffler et reprendre.</p></div><div><h3>Repos conseillé</h3><p>Un jour de pause après « Haut du corps » aide à récupérer.</p></div><div><h3>Prudence</h3><p>Douleur vive, vertige ou fourmillements : arrête et demande un avis médical.</p></div></section>`},
+  <section class="rep"><div><h3>Trop facile ?</h3><p>Chaque exercice a sa version plus dure. Le premier réflexe : descendre plus lentement.</p></div><div><h3>Trop lourd ?</h3><p>Il y a aussi une version allégée. Tu peux toujours poser, souffler et reprendre.</p></div><div><h3>Repos conseillé</h3><p>Un jour de pause après « Haut du corps » aide à récupérer.</p></div><div><h3>Prudence</h3><p>Douleur vive, vertige ou fourmillements : arrête et demande un avis médical.</p></div></section>`},
 seance(){
   const s=SE[cur%4],b=BL[Math.floor(cur/8)],f=faite(cur),c=lire('cours'),rep=c&&c.cle===cle(cur)&&c.i>0;
   return `<div class="duo"><section class="pan j"><button class="lien" data-a="nav" data-v="accueil">Retour au programme</button><p style="margin-top:20px"><b>Séance ${cur+1}, bloc ${Math.floor(cur/8)+1}</b></p><h1>${s.nom}</h1>
   <div class="faits"><div><b>24 min</b><span>au total</span></div><div><b>4 tours</b><span>de 4 exercices</span></div><div><b>${b.w} / ${b.r} s</b><span>effort / repos</span></div></div>
-  <p>3 min d’échauffement, 19 min de travail, 2 min d’étirements. Kettlebell de ${fr(num(reg().kb)||18)} kg.</p>${f?`<p style="margin-top:12px"><b>Faite le ${jour(f.le)}</b></p>`:''}
+  <p>3 min d’échauffement, 19 min de travail, 2 min d’étirements. Kettlebell de ${fr(num(reg().kb)||12)} kg.</p>${f?`<p style="margin-top:12px"><b>Faite le ${jour(f.le)}</b></p>`:''}
   <div class="act" style="margin-top:24px"><button class="btn" data-a="lancer" data-i="${rep?+c.i:0}">${rep?'Reprendre où j’en étais':f?'Refaire la séance':'Commencer la séance'}</button>${rep?'<button class="lien" data-a="lancer" data-i="0">Repartir du début</button>':''}<button class="lien" data-a="basculer">${f?'Décocher':'Cocher comme faite'}</button></div></section>
-  <section class="pan exos"><div class="etape"><h2>D’abord, 3 min d’échauffement</h2><ol>${ECH.map(x=>`<li>${x[1]}<span class="mut"> 1 min</span></li>`).join('')}</ol></div><div class="etape"><h2>Puis, 4 tours de ces exercices</h2></div>${s.ex.map((k,n)=>`<div>${fig(k)}<h3>${n+1}. ${EX[k].nom}</h3><span class="mut">${EX[k].zone}</span><p>${EX[k].dit}</p><p><b>Trop lourd ?</b> ${EX[k].alt}</p></div>`).join('')}</section></div>`},
+  <section class="pan exos"><div class="etape"><h2>D’abord, 3 min d’échauffement</h2><ol>${ECH.map(x=>`<li>${x[1]}<span class="mut"> 1 min</span></li>`).join('')}</ol></div><div class="etape"><h2>Puis, 4 tours de ces exercices</h2></div>${s.ex.map((k,n)=>`<div>${fig(k)}<h3>${n+1}. ${EX[k].nom}</h3><span class="mut">${EX[k].zone}</span><p>${EX[k].dit}</p><p><b>Trop lourd ?</b> ${EX[k].alt}</p><p><b>Trop facile ?</b> ${EX[k].plus}</p></div>`).join('')}</section></div>`},
 fin(){const r=24-[...Array(24).keys()].filter(faite).length;
   return `<div class="coche j">${GROS('<path d="M66 160 L91 185 L136 134" fill="none" stroke="#ffc61a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>')}<h1>${r?`Séance ${cur+1} cochée`:'Programme terminé'}</h1><p>${r?`Il en reste ${r}. La suivante t’attend, demain ou plus tard.`:'Tes 24 séances sont faites. Reprends tes mesures pour obtenir ton bilan.'}</p><button class="btn" data-a="${r?'nav':'mesurer'}" data-v="accueil">${r?'Retour au programme':'Reprendre mes mesures'}</button>${r&&cur%8===7?`<button class="lien" data-a="mesurer">Fin du bloc ${(cur+1)/8} : prendre mes mesures (facultatif)</button>`:''}</div>`},
 form(){const m=mesures(),d=m[m.length-1],p=!m.length;
@@ -253,7 +253,7 @@ bilan(){
   <p class="mut" style="margin-top:12px;max-width:44em">Ce bilan lit des tours et un poids, il ne mesure pas la part de muscle et de graisse. L’heure, un repas ou l’hydratation suffisent à faire varier les chiffres.</p>
   ${b.n===reg().cycle?'<button class="btn" data-a="cycle" style="margin-top:24px">Recommencer un cycle</button>':''}</div>`},
 mesures(){
-  const m=mesures(),z=m[m.length-1],a=m.find(x=>x.id===ref)||m[0],cmp=m.length>1&&a!==z,kb=fr(num(reg().kb)||18);
+  const m=mesures(),z=m[m.length-1],a=m.find(x=>x.id===ref)||m[0],cmp=m.length>1&&a!==z,kb=fr(num(reg().kb)||12);
   const kbf=`<div class="champ" style="max-width:520px;border:0"><label for="kb"><b>Ma kettlebell</b><span>Affichée dans tes séances</span></label><input id="kb" inputmode="decimal" autocomplete="off" value="${kb}"><i>kg</i></div><div style="margin-top:20px;max-width:640px"><h2>Sauvegarde</h2><p class="mut" style="margin:8px 0">Tes données sont sur cet iPad uniquement. Garde une copie de temps en temps dans Fichiers.</p><div class="act"><button class="lien" data-a="exporter">Enregistrer une copie</button><button class="lien" data-a="importer">Restaurer une copie</button></div></div>`;
   if(!m.length)return `<section class="pan j" style="padding-bottom:20px"><h1>Pas encore de mesures</h1><p style="margin:10px 0 20px">Poids, pectoraux, ventre et bras : note ton point de départ avant la première séance.</p><button class="btn" data-a="mesurer">Prendre mes mesures</button></section><div class="ruban" aria-hidden="true"></div><div class="corps">${kbf}</div>`;
   return `<section class="pan j" style="padding-bottom:20px"><h1>${cmp?'Ce qui a changé':'Ton point de départ'}</h1><p style="margin:10px 0 20px">${cmp?`Du ${jour(a.le)} au ${jour(z.le)}.`:'Tu verras les écarts dès ta prochaine mesure, à la fin du programme ou avant.'}</p><button class="btn" data-a="mesurer">Reprendre mes mesures</button></section><div class="ruban" aria-hidden="true"></div>
@@ -287,7 +287,7 @@ function jouer(){
   x.className=e.repos?'repos':'';
   x.innerHTML=`<div class="haut"><button data-a="quitter">Quitter</button><b>${e.tour}</b><button data-a="son">${son?'Couper le son':'Remettre le son'}</button></div><div class="barre" aria-hidden="true"><i id="av"></i></div>
   <div class="titre"><p class="ph">${e.ph}</p><h1>${e.nom}</h1></div>${e.ex?fig(e.ex,true):'<div class="fig"></div>'}<div class="temps" id="t"></div>
-  <p class="dire">${e.dit}${e.puis?`<br><b>Ensuite :</b> ${e.puis}`:''}${e.alt?`<br><b>Trop lourd ?</b> ${e.alt}`:''}<br><span id="reste"></span></p>
+  <p class="dire">${e.dit}${e.puis?`<br><b>Ensuite :</b> ${e.puis}`:''}${e.alt?`<br><b>Trop lourd ?</b> ${e.alt}<br><b>Trop facile ?</b> ${e.plus}`:''}<br><span id="reste"></span></p>
   <div class="cmd"><button data-a="saut" data-n="-1" aria-label="Étape précédente"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 26 26"><path d="M20 5 L10 13 L20 21 Z M6 5 V21" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button><button class="go" data-a="pause" id="pp"></button><button data-a="saut" data-n="1" aria-label="Étape suivante"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 26 26"><path d="M6 5 L16 13 L6 21 Z M20 5 V21" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button></div>`;
   chiffres();
 }
@@ -346,7 +346,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)
 document.addEventListener('input',e=>{if(e.target.dataset.c&&form)form[e.target.dataset.c]=e.target.value});
 document.addEventListener('change',e=>{
   if(e.target.id==='ref'){ref=e.target.value;dessiner(true)}
-  if(e.target.id==='kb'){const n=num(e.target.value);if(n>=2&&n<=60){garder('reglages',{...reg(),kb:n});toast('Kettlebell de '+fr(n)+' kg enregistrée')}else{e.target.value=fr(num(reg().kb)||18);toast('Entre un poids entre 2 et 60 kg')}}
+  if(e.target.id==='kb'){const n=num(e.target.value);if(n>=2&&n<=60){garder('reglages',{...reg(),kb:n});toast('Kettlebell de '+fr(n)+' kg enregistrée')}else{e.target.value=fr(num(reg().kb)||12);toast('Entre un poids entre 2 et 60 kg')}}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const v={};let faux='';
